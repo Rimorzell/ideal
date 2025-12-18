@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Profile')}"></head>
+<body class="d-flex flex-column min-vh-100">
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="container flex-grow-1">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Profile</h5>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                            <dt class="col-sm-4">Username</dt>
+                            <dd class="col-sm-8" th:text="${user.username}">username</dd>
+
+                            <dt class="col-sm-4">Role</dt>
+                            <dd class="col-sm-8" th:text="${user.role}">ROLE</dd>
+
+                            <dt class="col-sm-4">Status</dt>
+                            <dd class="col-sm-8">
+                                <span th:if="${user.enabled}" class="badge bg-success">Active</span>
+                                <span th:unless="${user.enabled}" class="badge bg-danger">Disabled</span>
+                            </dd>
+
+                            <dt class="col-sm-4">Member since</dt>
+                            <dd class="col-sm-8" th:text="${#temporals.format(user.createdAt, 'yyyy-MM-dd')}">Date</dd>
+                        </dl>
+                    </div>
+                    <div class="card-footer">
+                        <a th:href="@{/profile/change-password}" class="btn btn-outline-primary">Change Password</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

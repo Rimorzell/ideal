@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${isNew} ? 'New Customer' : 'Edit Customer')}"></head>
+<body class="d-flex flex-column min-vh-100">
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="container flex-grow-1">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0" th:text="${isNew} ? 'New Customer' : 'Edit Customer'">Customer Form</h5>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="${isNew} ? @{/customers} : @{/customers/{id}(id=${customerForm.id})}"
+                              th:object="${customerForm}" method="post">
+
+                            <input type="hidden" th:field="*{version}" th:if="${!isNew}">
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="firstName" class="form-label">First Name *</label>
+                                    <input type="text" class="form-control" id="firstName"
+                                           th:field="*{firstName}" th:classappend="${#fields.hasErrors('firstName')} ? 'is-invalid'">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="lastName" class="form-label">Last Name *</label>
+                                    <input type="text" class="form-control" id="lastName"
+                                           th:field="*{lastName}" th:classappend="${#fields.hasErrors('lastName')} ? 'is-invalid'">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"></div>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="email" class="form-label">Email *</label>
+                                    <input type="email" class="form-control" id="email"
+                                           th:field="*{email}" th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="phone" class="form-label">Phone</label>
+                                    <input type="text" class="form-control" id="phone"
+                                           th:field="*{phone}" th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="status" class="form-label">Status</label>
+                                <select class="form-select" id="status" th:field="*{status}">
+                                    <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"></option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="tags" class="form-label">Tags</label>
+                                <input type="text" class="form-control" id="tags"
+                                       th:field="*{tags}" placeholder="Comma-separated tags">
+                                <div class="form-text">Enter tags separated by commas</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="notes" class="form-label">Notes</label>
+                                <textarea class="form-control" id="notes" rows="4"
+                                          th:field="*{notes}" th:classappend="${#fields.hasErrors('notes')} ? 'is-invalid'"></textarea>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('notes')}" th:errors="*{notes}"></div>
+                            </div>
+
+                            <!-- Address Section -->
+                            <hr>
+                            <h6>Address (Optional)</h6>
+
+                            <div th:each="address, iter : *{addresses}" class="border rounded p-3 mb-3">
+                                <input type="hidden" th:field="*{addresses[__${iter.index}__].id}">
+
+                                <div class="row mb-3">
+                                    <div class="col-md-4">
+                                        <label th:for="'addresses' + ${iter.index} + '.type'" class="form-label">Type</label>
+                                        <select class="form-select" th:field="*{addresses[__${iter.index}__].type}">
+                                            <option value="HOME">Home</option>
+                                            <option value="BILLING">Billing</option>
+                                            <option value="SHIPPING">Shipping</option>
+                                            <option value="OTHER">Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label th:for="'addresses' + ${iter.index} + '.line1'" class="form-label">Address Line 1</label>
+                                    <input type="text" class="form-control" th:field="*{addresses[__${iter.index}__].line1}">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label th:for="'addresses' + ${iter.index} + '.line2'" class="form-label">Address Line 2</label>
+                                    <input type="text" class="form-control" th:field="*{addresses[__${iter.index}__].line2}">
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-4">
+                                        <label th:for="'addresses' + ${iter.index} + '.city'" class="form-label">City</label>
+                                        <input type="text" class="form-control" th:field="*{addresses[__${iter.index}__].city}">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label th:for="'addresses' + ${iter.index} + '.zip'" class="form-label">ZIP/Postal Code</label>
+                                        <input type="text" class="form-control" th:field="*{addresses[__${iter.index}__].zip}">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label th:for="'addresses' + ${iter.index} + '.country'" class="form-label">Country</label>
+                                        <input type="text" class="form-control" th:field="*{addresses[__${iter.index}__].country}">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <a th:href="${isNew} ? @{/customers} : @{/customers/{id}(id=${customerForm.id})}"
+                                   class="btn btn-outline-secondary">Cancel</a>
+                                <button type="submit" class="btn btn-primary"
+                                        th:text="${isNew} ? 'Create Customer' : 'Save Changes'">Save</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

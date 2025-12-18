@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Customer Details')}"></head>
+<body class="d-flex flex-column min-vh-100">
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="container flex-grow-1">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 th:text="${customer.fullName}">Customer Name</h2>
+            <div>
+                <a th:href="@{/customers}" class="btn btn-outline-secondary">Back to List</a>
+                <a th:if="${canWrite}" th:href="@{/customers/{id}/edit(id=${customer.id})}" class="btn btn-primary">Edit</a>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Customer Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                            <dt class="col-sm-3">First Name</dt>
+                            <dd class="col-sm-9" th:text="${customer.firstName}">John</dd>
+
+                            <dt class="col-sm-3">Last Name</dt>
+                            <dd class="col-sm-9" th:text="${customer.lastName}">Doe</dd>
+
+                            <dt class="col-sm-3">Email</dt>
+                            <dd class="col-sm-9">
+                                <a th:href="'mailto:' + ${customer.email}" th:text="${customer.email}">john@example.com</a>
+                            </dd>
+
+                            <dt class="col-sm-3">Phone</dt>
+                            <dd class="col-sm-9" th:text="${customer.phone ?: '-'}">123-456-7890</dd>
+
+                            <dt class="col-sm-3">Status</dt>
+                            <dd class="col-sm-9">
+                                <span class="badge"
+                                      th:classappend="${customer.status.name() == 'ACTIVE'} ? 'bg-success' : (${customer.status.name() == 'LEAD'} ? 'bg-info' : (${customer.status.name() == 'INACTIVE'} ? 'bg-warning' : 'bg-secondary'))"
+                                      th:text="${customer.status}">ACTIVE</span>
+                            </dd>
+
+                            <dt class="col-sm-3">Tags</dt>
+                            <dd class="col-sm-9" th:text="${customer.tags ?: '-'}">tag1, tag2</dd>
+                        </dl>
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div class="card mb-4" th:if="${customer.notes != null and !customer.notes.isEmpty()}">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Notes</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-0" th:text="${customer.notes}" style="white-space: pre-wrap;">Notes content</p>
+                    </div>
+                </div>
+
+                <!-- Addresses -->
+                <div class="card mb-4" th:if="${!customer.addresses.isEmpty()}">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Addresses</h5>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item" th:each="address : ${customer.addresses}">
+                            <strong th:text="${address.type}">HOME</strong><br>
+                            <span th:text="${address.formattedAddress}">123 Main St, City, Country</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Metadata</h5>
+                    </div>
+                    <div class="card-body">
+                        <dl class="mb-0">
+                            <dt>Created</dt>
+                            <dd th:text="${#temporals.format(customer.createdAt, 'yyyy-MM-dd HH:mm')}">2024-01-01 12:00</dd>
+
+                            <dt>Updated</dt>
+                            <dd th:text="${#temporals.format(customer.updatedAt, 'yyyy-MM-dd HH:mm')}">2024-01-02 14:30</dd>
+
+                            <dt>ID</dt>
+                            <dd class="text-muted small" th:text="${customer.id}">uuid</dd>
+                        </dl>
+                    </div>
+                </div>
+
+                <div th:if="${canWrite && !customer.archived}" class="card border-danger">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="card-title mb-0">Danger Zone</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Archiving a customer will hide them from the list. This action can be reversed by an administrator.</p>
+                        <form th:action="@{/customers/{id}/archive(id=${customer.id})}" method="post"
+                              onsubmit="return confirm('Are you sure you want to archive this customer?');">
+                            <button type="submit" class="btn btn-danger">Archive Customer</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div th:if="${customer.archived}" class="alert alert-warning">
+                    <strong>Archived</strong><br>
+                    This customer was archived on <span th:text="${#temporals.format(customer.archivedAt, 'yyyy-MM-dd')}">date</span>.
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
