@@ -1,0 +1,149 @@
+spring:
+  application:
+    name: customer-portal
+
+  # Database configuration
+  datasource:
+    url: jdbc:postgresql://localhost:5432/customerportal
+    username: ${DB_USERNAME:customerportal}
+    password: ${DB_PASSWORD:customerportal}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      idle-timeout: 300000
+      connection-timeout: 20000
+
+  # JPA configuration
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  # Flyway configuration
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  # Thymeleaf configuration
+  thymeleaf:
+    cache: true
+    prefix: classpath:/templates/
+    suffix: .html
+
+  # Security session configuration
+  session:
+    store-type: none
+    timeout: 30m
+
+# Server configuration
+server:
+  port: 8080
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        secure: false
+        same-site: lax
+      timeout: 30m
+  error:
+    whitelabel:
+      enabled: false
+
+# Actuator configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: when-authorized
+
+# Logging configuration
+logging:
+  level:
+    root: INFO
+    com.example.customerportal: DEBUG
+    org.springframework.security: INFO
+    org.hibernate.SQL: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# Application-specific configuration
+app:
+  security:
+    max-failed-attempts: 5
+    lockout-duration-minutes: 15
+    password-min-length: 8
+
+---
+# Development profile
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  thymeleaf:
+    cache: false
+
+  jpa:
+    show-sql: true
+
+logging:
+  level:
+    com.example.customerportal: DEBUG
+    org.springframework.security: DEBUG
+
+---
+# Test profile
+spring:
+  config:
+    activate:
+      on-profile: test
+
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+
+  flyway:
+    enabled: false
+
+---
+# Production profile
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  thymeleaf:
+    cache: true
+
+  jpa:
+    show-sql: false
+
+server:
+  servlet:
+    session:
+      cookie:
+        secure: true
+
+logging:
+  level:
+    root: WARN
+    com.example.customerportal: INFO

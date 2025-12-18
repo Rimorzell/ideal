@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Customers')}"></head>
+<body class="d-flex flex-column min-vh-100">
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="container flex-grow-1">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Customers</h2>
+            <a th:if="${canWrite}" th:href="@{/customers/new}" class="btn btn-primary">New Customer</a>
+        </div>
+
+        <!-- Filter Form -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <form th:action="@{/customers}" method="get" class="row g-3">
+                    <div class="col-md-5">
+                        <label for="q" class="form-label">Search</label>
+                        <input type="text" class="form-control" id="q" name="q" th:value="${q}"
+                               placeholder="Name or email...">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="status" class="form-label">Status</label>
+                        <select class="form-select" id="status" name="status">
+                            <option value="">All</option>
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                                    th:selected="${s == status}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-outline-primary w-100">Search</button>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <a th:href="@{/customers}" class="btn btn-outline-secondary w-100">Clear</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Customer List -->
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>
+                                <a th:href="@{/customers(q=${q}, status=${status}, sort='lastName', dir=${sort == 'lastName' && dir == 'asc'} ? 'desc' : 'asc')}">
+                                    Name
+                                    <span th:if="${sort == 'lastName'}" th:text="${dir == 'asc'} ? '&#9650;' : '&#9660;'"></span>
+                                </a>
+                            </th>
+                            <th>
+                                <a th:href="@{/customers(q=${q}, status=${status}, sort='email', dir=${sort == 'email' && dir == 'asc'} ? 'desc' : 'asc')}">
+                                    Email
+                                    <span th:if="${sort == 'email'}" th:text="${dir == 'asc'} ? '&#9650;' : '&#9660;'"></span>
+                                </a>
+                            </th>
+                            <th>Phone</th>
+                            <th>
+                                <a th:href="@{/customers(q=${q}, status=${status}, sort='status', dir=${sort == 'status' && dir == 'asc'} ? 'desc' : 'asc')}">
+                                    Status
+                                    <span th:if="${sort == 'status'}" th:text="${dir == 'asc'} ? '&#9650;' : '&#9660;'"></span>
+                                </a>
+                            </th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="customer : ${customers}">
+                            <td>
+                                <a th:href="@{/customers/{id}(id=${customer.id})}" th:text="${customer.fullName}">John Doe</a>
+                            </td>
+                            <td th:text="${customer.email}">john@example.com</td>
+                            <td th:text="${customer.phone ?: '-'}">123-456-7890</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${customer.status.name() == 'ACTIVE'} ? 'bg-success' : (${customer.status.name() == 'LEAD'} ? 'bg-info' : (${customer.status.name() == 'INACTIVE'} ? 'bg-warning' : 'bg-secondary'))"
+                                      th:text="${customer.status}">ACTIVE</span>
+                            </td>
+                            <td>
+                                <a th:href="@{/customers/{id}(id=${customer.id})}" class="btn btn-sm btn-outline-primary">View</a>
+                                <a th:if="${canWrite}" th:href="@{/customers/{id}/edit(id=${customer.id})}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${customers.empty}">
+                            <td colspan="5" class="text-center text-muted py-4">No customers found</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="mt-3" th:if="${customers.totalPages > 1}">
+            <nav>
+                <ul class="pagination justify-content-center">
+                    <li class="page-item" th:classappend="${customers.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/customers(q=${q}, status=${status}, sort=${sort}, dir=${dir}, page=${customers.number - 1})}">Previous</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, customers.totalPages - 1)}"
+                        th:classappend="${i == customers.number} ? 'active'">
+                        <a class="page-link" th:href="@{/customers(q=${q}, status=${status}, sort=${sort}, dir=${dir}, page=${i})}" th:text="${i + 1}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${customers.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/customers(q=${q}, status=${status}, sort=${sort}, dir=${dir}, page=${customers.number + 1})}">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <p class="text-muted text-center mt-2" th:text="'Showing ' + ${customers.numberOfElements} + ' of ' + ${customers.totalElements} + ' customers'"></p>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
